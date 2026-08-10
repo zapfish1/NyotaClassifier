@@ -74,6 +74,7 @@ class FootballPlayerClassificationService {
             orientation: image.orientation,
             options: [:]
         )
+        
         do {
             try handler.perform([request])
         } catch {
