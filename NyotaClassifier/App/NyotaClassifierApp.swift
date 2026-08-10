@@ -8,10 +8,10 @@
 import SwiftUI
 
 @main
-struct NyotaClassifierApp: App {
+struct CrassificadorCraquesApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            PlayerClassifierView()
         }
     }
 }
