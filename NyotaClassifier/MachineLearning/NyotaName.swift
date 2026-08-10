@@ -31,7 +31,7 @@ enum NyotaName: String, CaseIterable, Equatable, Sendable {
         case .flytoyourownmountaingrowingupbyyourway: "Growing Up By Your Way Series, 'Fly To Your Own Mountain' Figure"
         case .friendsgrowingupbyyourway: "Growing Up By Your Way Series, 'Friends' Figure"
         case .growingupgrowingupbyyourway: "Growing Up By Your Way Series, 'Growing Up' Figure"
-        case .hiddenlovegrowingupbyyourway: "Growing Up By Your Way Series, 'Hidden' Love Figure"
+        case .hiddenlovegrowingupbyyourway: "Growing Up By Your Way Series, 'Hidden Love' Figure"
         case .higrowingupbyyourway: "Growing Up By Your Way Series, 'Hi' Figure"
         case .intomyheartgrowingupbyyourway: "Growing Up By Your Way Series, 'Into My Heart' Figure"
         case .lovecomeswiththewind: "'Love Comes With The Wind' Figure"
