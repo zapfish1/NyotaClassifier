@@ -89,9 +89,9 @@ struct PlayerClassifierView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     header
-                    cameraCard
+                    photoGallery
+//                    cameraCard
                     actionArea
-//                    photoGallery
                 }
                 .padding(.horizontal, 0)
                 .padding(.vertical, 0)
@@ -145,31 +145,31 @@ struct PlayerClassifierView: View {
         //        .stroke(.white.opacity(0.18)))
     }
     
-//        var photoGallery: some View {
-//                VStack {
-//                    PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-//                        Text("Select an image!")
-//                            .foregroundStyle(Color.white)
-//                            .padding()
-//                            .background(RoundedRectangle(cornerRadius: 16).fill(.black))
-//                    }
-//    
-//                    pickerImage?
-//                        .resizable()
-//                        .scaledToFit()
-//                        .frame(width: 300, height: 300)
-//    
-//                }
-//                .onChange(of: pickerItem) {
-//                    Task {
-//                        if let loaded = try? await pickerItem?.loadTransferable(type: Image.self) {
-//                            pickerImage = loaded
-//                        } else {
-//                            print("Failed to load image")
-//                        }
-//                    }
-//                }
-//            }
+        var photoGallery: some View {
+                VStack {
+                    PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+                        Text("Select an image!")
+                            .foregroundStyle(Color.white)
+                            .padding()
+                            .background(RoundedRectangle(cornerRadius: 16).fill(.black))
+                    }
+    
+                    pickerImage?
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 300, height: 300)
+    
+                }
+                .onChange(of: pickerItem) {
+                    Task {
+                        if let loaded = try? await pickerItem?.loadTransferable(type: Image.self) {
+                            pickerImage = loaded
+                        } else {
+                            print("Failed to load image")
+                        }
+                    }
+                }
+            }
     
     
     private func cameraPlaceholder(icon: String, message: String) -> some View {
