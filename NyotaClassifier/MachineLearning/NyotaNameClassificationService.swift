@@ -8,6 +8,7 @@
 import CoreML
 import Foundation
 import Vision
+import CoreImage
 
 enum ClassificationError: Error {
     case message(String)
@@ -26,6 +27,14 @@ class FootballPlayerClassificationService {
     }
 
     func classify(_ image: CapturedImage) async throws -> ClassificationResult {
+        let mlModel = try loadModel()
+        let visionModel = try adaptModelToVision(mlModel)
+        let request = makeClassificationRequest(using: visionModel)
+        let observations = try performRequest(request, on: image)
+        return try interpret(observations)
+    }
+    
+    func classify(_ image: CIImage) async throws -> ClassificationResult {
         let mlModel = try loadModel()
         let visionModel = try adaptModelToVision(mlModel)
         let request = makeClassificationRequest(using: visionModel)
@@ -74,6 +83,30 @@ class FootballPlayerClassificationService {
             orientation: image.orientation,
             options: [:]
         )
+                        
+        do {
+            try handler.perform([request])
+        } catch {
+            throw ClassificationError.message("A imagem não pôde ser analisada: \(error.localizedDescription)")
+        }
+        
+        guard let rawResults = request.results else {
+            throw ClassificationError.message("O modelo não retornou nenhum resultado.")
+        }
+        guard let observations = rawResults as? [VNClassificationObservation] else {
+            throw ClassificationError.message("O modelo retornou um tipo de resultado inesperado. Confirme que ele é um classificador de imagens.")
+        }
+                        
+        return observations
+        
+    }
+    
+    private func performRequest(
+        _ request: VNCoreMLRequest,
+        on image: CIImage
+    ) throws -> [VNClassificationObservation] {
+  
+        let handler = VNImageRequestHandler(ciImage: image)
         
         do {
             try handler.perform([request])
@@ -92,6 +125,7 @@ class FootballPlayerClassificationService {
         
     }
 
+//parte que escolhe o melhor resultado, nao é necessario p classificacao
     // MARK: Etapa 5 — Interpretar as observações
     private func interpret(_ observations: [VNClassificationObservation]) throws -> ClassificationResult {
         let predictions = observations.map {

@@ -49,7 +49,7 @@ class PlayerClassifierViewModel {
     }
 
     //MARK: Função principal pra captura e análise de foto
-    func captureAndClassify() async {
+    func captureAndClassify(_ image: CapturedImage) async {
         guard !isAnalyzing else { return }
         state = .analyzing
         do {
@@ -57,11 +57,31 @@ class PlayerClassifierViewModel {
             //ver se é camera ou photopicker
             
             //se a pessoa quis camer
-            let image = try await cameraService.capturePhoto()
+//            let image = try await cameraService.capturePhoto()
             
             //se a pessoa quis rolo da camera
-            //let image = img q ta vindo do photopicker convertido pra cgimage
             
+            let result = try await classificationService.classify(image)
+            state = .decision(
+                for: result,
+                threshold: classificationService.confidenceThreshold
+            )
+        } catch {
+            state = .failure(error.localizedDescription)
+        }
+    }
+    
+    func captureAndClassify(_ image: CIImage) async {
+        guard !isAnalyzing else { return }
+        state = .analyzing
+        do {
+            
+            //ver se é camera ou photopicker
+            
+            //se a pessoa quis camer
+//            let image = try await cameraService.capturePhoto()
+            
+            //se a pessoa quis rolo da camera
             
             let result = try await classificationService.classify(image)
             state = .decision(
@@ -82,6 +102,8 @@ class PlayerClassifierViewModel {
 struct PlayerClassifierView: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var pickerImage: Image?
+    @State private var ciPickerImage: CIImage?
+
     @State private var viewModel = PlayerClassifierViewModel()
     
     var body: some View {
@@ -162,7 +184,9 @@ struct PlayerClassifierView: View {
                 }
                 .onChange(of: pickerItem) {
                     Task {
-                        if let loaded = try? await pickerItem?.loadTransferable(type: Image.self) {
+                        if let loaded = try? await pickerItem?.loadTransferable(type: Image.self),
+                        let ciloaded = try? await pickerItem?.loadTransferable(type: Data.self){
+                            ciPickerImage = CIImage(data: ciloaded)
                             pickerImage = loaded
                         } else {
                             print("Failed to load image")
@@ -237,7 +261,9 @@ struct PlayerClassifierView: View {
     private var inputButtons: some View {
         Button {
             Task {
-                await viewModel.captureAndClassify()
+                if let image = ciPickerImage {
+                    await viewModel.captureAndClassify(image)
+                }
             }
         } label: {
             Image("tirarFoto")
